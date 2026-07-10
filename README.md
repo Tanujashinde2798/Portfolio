@@ -15,7 +15,7 @@ I enjoy building and deploying real-world projects using modern tools like AWS, 
 ## 🌐 Live Portfolio
 
 👉 Visit My Portfolio:  
-https://Tanujashinde2798.github.io/portfolio/
+https://Tanujashinde2798.github.io/Portfolio/
 
 ---
 
@@ -73,9 +73,9 @@ https://Tanujashinde2798.github.io/portfolio/
 
 ## 📬 Contact
 
-- GitHub: https://github.com/your-username  
-- LinkedIn: https://linkedin.com/in/your-profile  
-- Email: your-email@example.com  
+- GitHub: https://github.com/Tanujashinde2798  
+- LinkedIn: https://linkedin.com/in/tanuja-shinde/  
+- Email: tanujashinde127@gmail.com  
 
 ---
 
