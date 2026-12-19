@@ -1,139 +1,114 @@
-// ==============================
-// Typing Animation
-// ==============================
+(() => {
+  "use strict";
 
-const text = "Cloud & DevOps Engineer";
-let index = 0;
+  document.documentElement.classList.add("js");
 
-function typeWriter() {
-    if (index < text.length) {
-        document.querySelector(".typing").textContent += text.charAt(index);
-        index++;
-        setTimeout(typeWriter, 100);
-    }
-}
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const header = document.querySelector(".site-header");
+  const menuToggle = document.querySelector(".menu-toggle");
+  const navMenu = document.querySelector("#nav-menu");
+  const navLinks = document.querySelectorAll(".nav-menu a[href^='#']");
+  const scrollTopButton = document.querySelector("#scrollTop");
+  const typingTarget = document.querySelector("#typing");
 
-window.onload = typeWriter;
+  // Role text animation: keep the complete role visible when motion is reduced.
+  if (typingTarget && !reducedMotion) {
+    const role = "Cloud & DevOps Engineer";
+    typingTarget.textContent = "";
+    let character = 0;
+    const typeNext = () => {
+      if (character >= role.length) return;
+      typingTarget.textContent += role.charAt(character);
+      character += 1;
+      window.setTimeout(typeNext, 62);
+    };
+    window.setTimeout(typeNext, 220);
+  }
 
-// ==============================
-// Scroll Reveal Animation
-// ==============================
-
-const sections = document.querySelectorAll("section");
-
-const reveal = () => {
-    sections.forEach(section => {
-        const top = section.getBoundingClientRect().top;
-        const windowHeight = window.innerHeight;
-
-        if (top < windowHeight - 100) {
-            section.style.opacity = "1";
-            section.style.transform = "translateY(0)";
+  // Reveal elements only when the browser supports the observer API.
+  const revealItems = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reducedMotion) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
         }
-    });
-};
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    revealItems.forEach((item) => revealObserver.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }
 
-sections.forEach(section => {
-    section.style.opacity = "0";
-    section.style.transform = "translateY(50px)";
-    section.style.transition = "all 0.8s ease";
-});
+  const closeMenu = () => {
+    if (!menuToggle || !navMenu) return;
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+    navMenu.classList.remove("is-open");
+  };
 
-window.addEventListener("scroll", reveal);
-reveal();
-
-// ==============================
-// Active Navigation
-// ==============================
-
-const navLinks = document.querySelectorAll(".nav-links a");
-
-window.addEventListener("scroll", () => {
-
-    let current = "";
-
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop - 150;
-
-        if (pageYOffset >= sectionTop) {
-            current = section.getAttribute("id");
-        }
+  if (menuToggle && navMenu) {
+    menuToggle.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
+      navMenu.classList.toggle("is-open", !isOpen);
     });
 
-    navLinks.forEach(link => {
-        link.classList.remove("active");
-
-        if (link.getAttribute("href") === "#" + current) {
-            link.classList.add("active");
-        }
+    navLinks.forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
     });
-
-});
-
-// ==============================
-// Scroll To Top Button
-// ==============================
-
-const btn = document.createElement("button");
-
-btn.innerHTML = "⬆";
-
-btn.id = "topBtn";
-
-document.body.appendChild(btn);
-
-btn.style.position = "fixed";
-btn.style.bottom = "25px";
-btn.style.right = "25px";
-btn.style.width = "50px";
-btn.style.height = "50px";
-btn.style.border = "none";
-btn.style.borderRadius = "50%";
-btn.style.background = "#38bdf8";
-btn.style.color = "#000";
-btn.style.fontSize = "22px";
-btn.style.cursor = "pointer";
-btn.style.display = "none";
-btn.style.boxShadow = "0 0 15px rgba(56,189,248,.5)";
-btn.style.zIndex = "999";
-
-window.addEventListener("scroll", () => {
-
-    if (window.scrollY > 300) {
-        btn.style.display = "block";
-    } else {
-        btn.style.display = "none";
-    }
-
-});
-
-btn.addEventListener("click", () => {
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+    document.addEventListener("click", (event) => {
+      if (navMenu.classList.contains("is-open") && !navMenu.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
     });
+  }
 
-});
+  const updateScrollControls = () => {
+    const scrolled = window.scrollY > 20;
+    if (header) header.classList.toggle("is-scrolled", scrolled);
+    if (scrollTopButton) scrollTopButton.classList.toggle("is-visible", window.scrollY > 420);
+  };
+  window.addEventListener("scroll", updateScrollControls, { passive: true });
+  updateScrollControls();
 
-// ==============================
-// Navbar Shadow on Scroll
-// ==============================
+  if (scrollTopButton) {
+    scrollTopButton.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    });
+  }
 
-const nav = document.querySelector("nav");
+  // Highlight the current section in the desktop navigation.
+  const observedSections = [...navLinks]
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+  if ("IntersectionObserver" in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((link) => {
+          const active = link.getAttribute("href") === `#${entry.target.id}`;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    observedSections.forEach((section) => sectionObserver.observe(section));
+  }
 
-window.addEventListener("scroll", () => {
-
-    if (window.scrollY > 30) {
-        nav.style.boxShadow = "0 5px 20px rgba(0,0,0,.3)";
-    } else {
-        nav.style.boxShadow = "none";
-    }
-
-});
-
-// ==============================
-// Console Welcome
-// ==============================
-
-console.log("Welcome to Tanuja Shinde's Portfolio 🚀");
+  // The static portfolio has no server-side form endpoint. Compose the visitor's
+  // message in their email client so the existing form has a useful submit action.
+  const contactForm = document.querySelector("#contactForm");
+  if (contactForm) {
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!contactForm.reportValidity()) return;
+      const fields = new FormData(contactForm);
+      const subject = `${fields.get("subject")} — ${fields.get("name")}`;
+      const body = `From: ${fields.get("name")} (${fields.get("email")})\n\n${fields.get("message")}`;
+      window.location.href = `mailto:tanujashinde127@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+})();
